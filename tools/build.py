@@ -42,7 +42,7 @@ def copy_web_files():
             "expansion-ui.js catalog-ui.js compact-ui.js compact.css practical-ui.js "
             "practical.css discovery-ui.js discovery.css city-journal.css city-icons.js "
             "national-model.js national-ui.js national-integration.js national.css "
-            "destinations.html hot-ui.js"
+            "destinations.html hot-ui.js chengji.svg"
         ),
         "map": "atlas-ui.js atlas.css explorer-model.js explorer-ui.js explorer-map.js explorer.css",
         "photos": "photo-ui.js photo-ui.css",

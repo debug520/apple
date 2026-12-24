@@ -38,7 +38,7 @@ self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==origin)return;
  if(request.mode==='navigate'&&publicPage(url.pathname)){event.respondWith(navigate(event,url).catch(()=>fetch(request)));return;}
- if(/^\/release-assets\/[a-f0-9]{12}\//.test(url.pathname)){event.respondWith(cacheFirst(event,CORE,24).catch(()=>fetch(request)));return;}
+ if(url.pathname==='/chengji.svg'||/^\/release-assets\/[a-f0-9]{12}\//.test(url.pathname)){event.respondWith(cacheFirst(event,CORE,24).catch(()=>fetch(request)));return;}
  if(/^\/responsive-photos\/[a-f0-9]{16}-(320|640)\.webp$/.test(url.pathname))event.respondWith(cacheFirst(event,IMAGES,100).catch(()=>fetch(request)));
 });
 

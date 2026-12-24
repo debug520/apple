@@ -1,2 +1,57 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#286344"><title>全国目的地 · 城迹</title><meta name="description" content="城迹全国城市、州盟与区县目的地目录。按地区检索，查看官方文旅、景区名录与地图入口；28城详细攻略。"><link rel="stylesheet" href="national.css?v=20261029h2"></head><body class="nationalStandalone"><header class="nationalSiteHeader"><a class="nationalBrand" href="index.html">城迹<small>CHENGJI · TRAVEL</small></a><a href="index.html">返回详细攻略 ↗</a></header><main id="national-app" aria-label="全国目的地"><h1>全国目的地</h1><p>正在载入城市与区县目录……</p></main><noscript><p>请启用 JavaScript 浏览全国目录，也可<a href="index.html">返回城迹</a>。</p></noscript><footer>城迹 · 让每一次出发，都有迹可循。<br>基础目录与详细攻略分别标注 · 无需登录</footer><script src="national-data.js?v=20261029h2"></script><script src="national-model.js?v=20261029h2"></script><script src="national-ui.js?v=20261029h2"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#086758">
+  <title>全国目的地 · 城迹</title>
+  <meta name="description" content="按地区检索全国城市、州盟与区县，查看官方文旅、景区名录与地图入口，阅读 28 城详细攻略。">
+  <link rel="icon" href="/chengji.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="national.css?v=travel-2">
+</head>
+<body class="nationalStandalone">
+  <a class="nationalSkip" href="#national-app">跳到目的地目录</a>
+  <header class="nationalSiteHeader">
+    <a class="nationalBrand" href="/"><img src="/chengji.svg" width="38" height="38" alt="城迹标志">城迹</a>
+    <nav aria-label="站点导航">
+      <a href="/">探索地图</a>
+      <a href="/cities/">城市攻略</a>
+      <a href="/destinations.html" aria-current="page">全国目的地</a>
+    </nav>
+  </header>
+  <main id="national-app" tabindex="-1" aria-label="全国目的地">
+    <h1>全国目的地</h1>
+    <p>正在载入城市与区县目录……</p>
+  </main>
+  <noscript><p>启用 JavaScript 即可筛选全国目录，也可直接<a href="/cities/">浏览城市攻略</a>。</p></noscript>
+  <footer><a href="/">探索地图</a> · <a href="/cities/">浏览城市攻略</a></footer>
+  <template id="national-landscape">
+    <svg class="nationalLandscape" viewBox="0 0 600 162" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ridge" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="#75afa1"/><stop offset="1" stop-color="#e0eee8"/>
+        </linearGradient>
+        <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="#c9e3dc"/><stop offset="1" stop-color="#f8f9f6"/>
+        </linearGradient>
+      </defs>
+      <circle cx="424" cy="50" r="26" fill="#f78356"/>
+      <path fill="#dfebe5" d="M60 121l80-35 15 4 23-11 22 5 61-39 12 1 34 23 19-5 67 32 70-48 17 2 41-30 14 1 65 39v72H60Z"/>
+      <path fill="url(#ridge)" d="M12 130l146-35 27 4 53-21 21 6 61-37 13 5 47 36 22 4 36-11 16 6 66-28 15 5 65-33v102H12Z"/>
+      <path fill="#bad7ce" d="M138 124l75-15 25-15 16 4 41-15 39 15 20-3 40 14 36-9 31 6 34-12 66 20 39 10Z"/>
+      <path fill="url(#lake)" d="M0 123h600v39H0Z"/>
+      <path fill="#739f92" d="M132 127l125-23 18 5 8-2 38 12 36 8Z"/>
+      <path fill="#397b70" d="M390 135l60-14 31-14 28-5 15-9 20 3 56-27v66Z"/>
+      <path fill="#175f56" d="M449 149l62-12 14-7 42-5 33-23v47Z"/>
+      <path fill="#246a61" d="M525 101V90l-10-2 10-2 6-5 7 5 10 2-10 2v12Zm1-17v-6l-8-1 8-3 5-5 6 5 8 3-8 1v6Zm1-12v-6l-7-1 6-3 5-7 6 7 6 3-7 1v6Z"/>
+      <path stroke="#246a61" stroke-linecap="round" stroke-width="2" d="M531 57v-8m-160-8q7-2 12 5 1-6 8-8m-45 21q4-2 8 2 2-5 6-5"/>
+      <path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M211 132h72m-206 7h98m207 0h47m-165 9h89m8-17h34m7-68h71"/>
+      <path fill="#397b70" d="M306 139h34l-7 4h-21Zm16-4v-22l-11 22Zm3 0v-14l8 14Z"/>
+    </svg>
+  </template>
+  <!--national-covers-->
+  <script src="national-data.js?v=20261029h2"></script>
+  <script src="national-model.js?v=20261029h2"></script>
+  <script src="national-ui.js?v=travel-2"></script>
+</body>
+</html>

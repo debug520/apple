@@ -14,3 +14,47 @@
 .nationalFresh{margin:8px 0 25px}.nationalFreshGrid{display:flex;gap:12px;overflow-x:auto;padding:3px 0 10px;scroll-snap-type:x proximity}.nationalFreshGrid .nationalTile{flex:0 0 185px;min-height:150px;scroll-snap-align:start}.nationalFresh .nationalSectionHeading{margin:15px 0 12px}.nationalFresh h2{font-size:18px}.nationalFresh .nationalHint{margin:0}
 .hotGuideSection{margin:12px 0 28px}.hotGuideSection .section{margin-top:18px;margin-bottom:14px}.hotGuideSection h2{font-size:21px;margin-top:6px}.hotCityStrip{display:flex;overflow-x:auto;gap:14px;padding:3px 0 12px;scroll-snap-type:x proximity}.hotCityTile{position:relative;flex:0 0 202px;scroll-snap-align:start;display:block;padding:0!important;overflow:hidden;text-align:left;border:1px solid #e0e7db!important;border-radius:12px;background:#fff;min-width:0;color:#244b35!important}.hotCityTile img{display:block;width:100%;height:116px;object-fit:cover}.hotCityTile>span{display:block;padding:12px 15px}.hotCityTile strong{display:block;font-size:17px}.hotCityTile small{display:block;font-size:10px;color:#7a8a76;margin-top:6px}.hotCityTile>b{position:absolute;bottom:24px;right:14px;font-size:17px;color:#718f72;font-weight:400}.hotCitiesGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hotCitiesGrid .hotCityTile{width:100%}
 @media(max-width:620px){.hotCitiesGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hotCityTile{flex-basis:172px}.hotCityTile img{height:102px}.hotCityTile strong{font-size:16px}.hotGuideSection h2{font-size:18px}.nationalFresh .nationalSectionHeading{display:block}.nationalFresh .nationalTile{flex-basis:164px}.hotGuideSection .discoveryEyebrow{font-size:9px}}
+
+.nationalStandalone{background:#f8f9f6;color:#173532}
+.nationalSkip{position:absolute;top:-80px;background:white;padding:12px}
+.nationalSkip:focus{top:0}
+.nationalSiteHeader,.nationalBrand,.nationalSiteHeader nav{display:flex;align-items:center;gap:10px}
+.nationalSiteHeader{height:76px}
+.nationalBrand{font:700 26px SimSun,serif;color:#173532}
+.nationalSiteHeader nav{gap:32px;height:100%}
+.nationalSiteHeader nav a{display:grid;align-items:center;font-size:15px;text-decoration:none;color:#465f5b;height:100%;border-bottom:3px solid transparent}
+.nationalSiteHeader nav a[aria-current]{color:#086758;border-color:currentColor;font-weight:bold}
+.nationalStandalone .nationalIntro{display:flex;align-items:center;justify-content:space-between;padding:24px 0}
+.nationalStandalone .nationalIntro h1{font-family:SimSun,serif;font-size:clamp(30px,4vw,46px)}
+.nationalLandscape{width:48%;height:auto}
+.nationalStandalone .nationalSearch{position:relative;display:block}
+.nationalSearch svg{position:absolute;width:20px;left:15px;top:15px}
+.nationalStandalone .nationalSearch input{padding-left:44px;font-size:16px;margin:0}
+.nationalStandalone .nationalFilters{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.nationalStandalone .nationalSelects{margin:0}
+.nationalStandalone .nationalRegions{grid-column:1/-1;margin:0;flex-wrap:wrap}
+.nationalStandalone .nationalRegions button{min-height:44px;font-size:14px}
+.nationalStandalone .nationalReset{margin-left:auto}
+.nationalStandalone .nationalFreshGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;overflow:visible}
+.nationalStandalone .nationalCover{position:relative;background:#164838;color:white;isolation:isolate;display:flex;flex-direction:column;justify-content:end;padding:17px;min-width:0;height:158px;overflow:hidden;border:none;border-radius:15px;text-align:left;cursor:pointer}
+.nationalCover img,.nationalCover:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.nationalCover:after{content:'';background:linear-gradient(transparent,#061f1dce);z-index:-1}
+.nationalCover strong{font:700 25px SimSun,serif;margin-bottom:5px}
+.nationalCover img{transition:transform .25s}
+.nationalCover:hover img{transform:scale(1.05)}
+.nationalStandalone [hidden]{display:none}
+.nationalStandalone a{color:#086758}
+.nationalCredits summary{cursor:pointer;padding:15px}
+@media(max-width:760px){
+ .nationalStandalone .nationalSiteHeader{padding:0 12px;height:62px}
+ .nationalSiteHeader nav{gap:11px}
+ .nationalSiteHeader nav a{font-size:12px}
+ .nationalBrand{font-size:20px;gap:4px}
+ .nationalBrand img{width:28px;height:28px}
+ .nationalStandalone .nationalFilters{grid-template-columns:100%}
+ .nationalLandscape{display:none}
+ .nationalStandalone .nationalFreshGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .nationalStandalone .nationalCover{height:125px;padding:12px}
+ .nationalStandalone .nationalRegions{gap:4px}
+ .nationalStandalone .nationalRegions button{padding:6px 10px;font-size:13px}
+}

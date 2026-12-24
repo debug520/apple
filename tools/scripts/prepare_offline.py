@@ -7,12 +7,12 @@ offline='''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta n
 manifest = {
     'id': '/', 'name': '城迹 · 城市漫游与美食地图', 'short_name': '城迹', 'lang': 'zh-CN',
     'start_url': '/', 'scope': '/', 'display': 'standalone', 'background_color': '#fbfaf6',
-    'theme_color': '#24485f',
+    'theme_color': '#086758',
     'icons': [{'src': f'/icons/city-{size}.png', 'sizes': f'{size}x{size}', 'type': 'image/png'}
               for size in (192, 512)]
 }
 (out/'manifest.webmanifest').write_text(json.dumps(manifest, ensure_ascii=False))
-precache=['/index.html','/cities/','/offline.html','/manifest.webmanifest',guides['css'],guides['metrics']]
+precache=['/index.html','/cities/','/offline.html','/manifest.webmanifest','/chengji.svg',guides['css'],guides['metrics']]
 map_assets=['/'+startup[key] for key in ('app','css','engine')]
 digest=hashlib.sha256((json.dumps(precache)+Path('src/runtime/service-worker.js').read_text()).encode())
 for path in precache:digest.update((out/path.lstrip('/')).read_bytes() if not path.endswith('/') else (out/path.lstrip('/')/'index.html').read_bytes())

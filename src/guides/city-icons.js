@@ -3,6 +3,10 @@
 (function(root){
  const circle=(x,y,r)=>`M${x+r} ${y}a${r} ${r} 0 1 0 ${-2*r} 0a${r} ${r} 0 1 0 ${2*r} 0Z`;
  const paths={
+  map:['m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16'],
+  guide:['M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14'],
+  globe:[circle(12,12,9),'M3 12h18M12 3c-5.5 5-5.5 13 0 18 5.5-5 5.5-13 0-18Z'],
+  more:[circle(5,12,1),circle(12,12,1),circle(19,12,1)],
   all:[circle(12,12,9),'m16 8-2.7 5.3L8 16l2.7-5.3L16 8Z'],
   search:[circle(10.5,10.5,6.5),'m15.5 15.5 5 5'],
   food:['M4 3v6a3 3 0 0 0 6 0V3M7 3v18','M19 3c-3 3-4 6-4 10h4V3Zm0 10v8'],

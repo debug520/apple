@@ -15,6 +15,43 @@ css=asset('guide-pages.css',Path('src/guides/guide-pages.css').read_text()+'\n'+
 metrics=asset('vitals.js',Path('src/vendor/web-vitals.iife.js').read_text()+'\n;\n'+Path('src/runtime/vitals-monitor.js').read_text()+'\n;\n'+Path('src/photos/progressive-photos.js').read_text()+'\n;\n'+Path('src/runtime/sw-client.js').read_text())
 def city_path(c):return '/cities/'+c['id']+'/'
 def item_path(c,kind,i):return city_path(c)+kind+'/'+str(i)+'/'
+cover_indices = json.loads(Path('src/data/city-covers.json').read_text())
+
+def cover(city):
+    index = cover_indices.get(city['id'], 0)
+    return city['places'][index], item_path(city, 'places', index)
+
+def cover_credits(entries):
+    credits = []
+    for city in entries:
+        place, url = cover(city)
+        if place.get('file') in images:
+            caption = E(city['name'] + ' · ' + place['name'])
+            credits.append(f'<div><a href="{url}">{caption}</a>' + place.get('credit', '') + '</div>')
+    if not credits:
+        return ''
+    return ('<details class="cover-credits"><summary>封面照片与来源</summary>'
+            + ''.join(credits) + '</details>')
+
+def directory_covers():
+    hot = json.loads(Path('src/data/hot-cities.json').read_text())['cities']
+    featured = {city['id'] for city in hot}
+    data = {}
+    for city in cities:
+        if city['id'] not in featured:
+            continue
+        place, url = cover(city)
+        if place.get('file') not in images:
+            continue
+        card = images[place['file']]['card']
+        data[city['id']] = {
+            'src': '/' + card['src'], 'width': card['width'], 'height': card['height'],
+            'preview': card['preview'], 'name': place['name'], 'url': url,
+            'credit': place.get('credit', '')
+        }
+    payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    return '<script type="application/json" id="national-covers">' + payload + '</script>'
+
 def map_link(c,p=None):return '/index.html?'+urlencode({'destination':c['id'],**({'item':p['key']} if p else {})})
 def safe(url):return isinstance(url,str) and urlparse(url).scheme in ('https','http')
 def link(url,label):return '<a href="'+E(url,quote=True)+'" target="_blank" rel="noopener">'+E(label)+'</a>' if safe(url) else E(label)
@@ -31,7 +68,23 @@ def crumb_json(items):return {'@type':'BreadcrumbList','itemListElement':[{'@typ
 def page(path,title,desc,body,graph):
     canonical=origin+path
     data=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-    html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(title)+'</title><meta name="description" content="'+E(desc[:160],quote=True)+'"><link rel="canonical" href="'+canonical+'"><meta property="og:title" content="'+E(title,quote=True)+'"><meta property="og:description" content="'+E(desc[:160],quote=True)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:type" content="website"><link rel="stylesheet" href="'+css+'"><script type="application/ld+json">'+data+'</script><script defer src="'+metrics+'"></script></head><body><a class="skip" href="#content">跳到正文</a><header><a href="/">城迹</a><nav aria-label="站点导航"><a href="/cities/">城市攻略</a><a href="/index.html">交互地图</a></nav></header><main id="content">'+body+'</main><footer><p>城迹 · 城市故事与在地风味。资料照片非当日实况，菜品资料不代表指定门店；开放、预约和价格请以官方当日信息为准。</p><a href="/cities/">浏览全部详细城市攻略</a></footer></body></html>'
+    current = "page" if path == "/cities/" else "location"
+    html = (
+        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{E(title)}</title><meta name="description" content="{E(desc[:160])}">'
+        f'<link rel="canonical" href="{canonical}"><meta property="og:title" content="{E(title)}">'
+        f'<meta property="og:description" content="{E(desc[:160])}"><meta property="og:url" content="{canonical}">'
+        '<meta property="og:type" content="website"><link rel="icon" href="/chengji.svg" type="image/svg+xml">'
+        f'<link rel="stylesheet" href="{css}"><script type="application/ld+json">{data}</script>'
+        f'<script defer src="{metrics}"></script></head><body><a class="skip" href="#content">跳到正文</a>'
+        '<header><div><a class="brand" href="/">城迹</a><nav aria-label="站点导航">'
+        f'<a href="/">探索地图</a><a href="/cities/" aria-current="{current}">城市攻略</a>'
+        '<a href="/destinations.html">全国目的地</a></nav></div></header>'
+        f'<main id="content">{body}</main><footer>'
+        '<p>照片为资料图，菜品介绍不指定门店。开放、预约和价格请以官方当日信息为准。</p>'
+        '<a href="/cities/">全部城市攻略</a></footer></body></html>'
+    )
     html = html.replace('</head>', '<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/city-180.png"></head>')
     if path.startswith('/cities/') and path != '/cities/':
         offline = ('<section class="offline-guide" data-offline-guide hidden>'
@@ -68,18 +121,49 @@ def city_topics(city):
         page(path,title+'｜城迹',title+'。'+intro,body,graph)
         links.append('<a class="cta secondary" href="'+path+'">'+E(label)+'</a>')
     return '<nav class="actions" aria-label="城市专题">'+''.join(links)+'</nav>' if links else ''
-hub='<p class="eyebrow">CITY WALKS / 城市漫游</p><h1>从一座城开始，读懂当地的故事与风味</h1><p class="intro">28 城详细攻略，收录 1,120 处地点和 840 种风味。先看文字攻略，再打开地图安排漫游。</p><div class="actions"><a class="cta" href="/index.html">打开交互地图</a></div><div class="city-grid">'+city_cards()+'</div>'
+def city_postcard(city):
+    place, _ = cover(city)
+    name = E(city['name'])
+    tagline = E(city.get('tagline', '城市漫游与在地风味'))
+    return (
+        f'<a class="city-link" data-postcard href="{city_path(city)}">'
+        + photo(place) +
+        f'<span class="caption"><strong>{name}</strong><span>{tagline}</span></span></a>'
+    )
+
+hub = (
+    '<div class="hub"><div><h1>从一座城开始</h1>'
+    '<p>28 座城市，1,120 个去处，840 种在地风味。</p></div>'
+    '<a class="cta" href="/">打开交互地图<span aria-hidden="true">↗</span></a></div>'
+    '<div class="city-grid">' + ''.join(city_postcard(city) for city in cities) + '</div>'
+    + cover_credits(cities)
+)
 page('/cities/','城市漫游与美食地图｜28城详细旅游攻略｜城迹','浏览28城的景点历史、城市漫游和美食文化，查看资料来源、预约提示，并在地图中安排旅行。',hub,[{'@type':'CollectionPage','name':'城市漫游与美食地图','url':origin+'/cities/'},crumb_json([('城迹','/'),('城市攻略','/cities/')])])
 for c in cities:
     cp=city_path(c);name=c['name'];bc=[('城迹','/'),('城市攻略','/cities/'),(name,cp)]
-    body=breadcrumb(bc)+'<p class="eyebrow">'+E(c['province'])+' / CITY WALKS</p><h1>'+E(name)+'城市漫游与美食地图</h1><p class="intro">'+E(c.get('summary') or c.get('tagline',''))+'</p><div class="actions"><a class="cta" href="'+E(map_link(c),quote=True)+'">进入'+E(name)+'漫游地图</a><a class="cta secondary" href="#foods">看看当地吃什么</a></div>'
+    place, cover_url = cover(c)
+    body = (
+        breadcrumb(bc) + '<div class="city-intro"><div>'
+        f'<p class="eyebrow">{E(c["province"])} · 城市漫游</p><h1>{E(name)}</h1>'
+        f'<p class="intro">{E(c.get("summary") or c.get("tagline", ""))}</p>'
+        f'<div class="actions"><a class="cta" href="{E(map_link(c))}">进入{E(name)}地图<span aria-hidden="true">↗</span></a>'
+        '<a class="cta secondary" href="#foods">看看当地吃什么</a></div></div>'
+        f'<a class="card city-cover" href="{cover_url}">' + photo(place, True) +
+        f'<span class="caption">{E(place["name"])} →</span></a></div>'
+    )
     body += city_topics(c)
     for kind,label in [('places','城市去处'),('foods','在地风味')]:
         body+='<section id="'+kind+'"><h2>'+label+' · '+str(len(c[kind]))+'</h2><div class="cards">'
         for i,p in enumerate(c[kind]):
-            body+='<article class="card">'+photo(p)+'<h3><a href="'+item_path(c,kind,i)+'">'+E(p['name'])+'</a></h3><p>'+E(description(p)[:125])+'</p><a class="read" href="'+item_path(c,kind,i)+'">阅读'+E(p['name'])+'攻略 →</a></article>'
+            visual = photo(p) or f'<span class="number" aria-hidden="true">{i+1:02d}</span>'
+            body += (
+                f'<article class="card entry">{visual}<div><h3>'
+                f'<a href="{item_path(c,kind,i)}">{E(p["name"])}</a></h3>'
+                f'<p>{E(description(p)[:125])}</p></div></article>'
+            )
         body+='</div></section>'
     if c.get('history'):body+='<section><h2>城市时间线</h2><dl>'+''.join('<dt>'+E(str(x.get('year','')) )+'</dt><dd>'+E(x.get('text',''))+'</dd>' for x in c['history'])+'</dl></section>'
+    body += cover_credits([c])
     graph=[{'@type':'CollectionPage','name':name+'城市漫游与美食地图','url':origin+cp,'description':c.get('summary',''),'about':{'@type':'City','name':name},'hasPart':[{'@type':'WebPage','name':p['name'],'url':origin+item_path(c,t,i)} for t in ['places','foods'] for i,p in enumerate(c[t])]},crumb_json(bc)]
     page(cp,name+'城市漫游与美食地图｜景点故事与当地风味｜城迹',c.get('summary') or c.get('tagline',''),body,graph)
     for kind in ['places','foods']:
@@ -147,6 +231,7 @@ home_graph={'@context':'https://schema.org','@type':'WebSite','name':'城迹','u
 (out/'seo-home-schema.json').write_text(json.dumps(home_graph,ensure_ascii=False).replace('<','\\u003c'))
 directory_url = origin + '/destinations.html'
 directory = Path('src/guides/destinations.html').read_text()
+directory = directory.replace('<!--national-covers-->', directory_covers())
 directory = directory.replace('</head>', '<link rel="canonical" href="' + directory_url + '"></head>')
 directory = directory.replace('<p>正在载入城市与区县目录……</p>',
                               '<p>按省份和城市探索目的地，或直接阅读下列城市的景点与美食攻略。</p>'

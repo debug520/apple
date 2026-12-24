@@ -14,16 +14,84 @@
   window.sheet('<div id="national-root" class="nationalRoot"></div>');root=document.getElementById('national-root');render();
  }
  function ensureRoot(){if(!root?.isConnected)open()}
+
+ const fresh=data.destinations.filter(d=>d.guideAddedAt);
+ const covers=standalone?JSON.parse(document.getElementById('national-covers')?.textContent||'{}'):{};
  function header(){
+  if(standalone)return `<div class="nationalIntro">
+   <div><span class="nationalEyebrow">全国目的地</span><h1>下一站，去哪里？</h1>
+   <p>探索 ${data.counts.destinations.toLocaleString('zh-CN')} 个目的地，阅读 ${data.counts.detailedGuides} 城旅行攻略。</p></div>
+   ${document.getElementById('national-landscape').innerHTML}
+  </div>`;
   return `<div class="nationalIntro"><span class="nationalEyebrow">城迹 · 全国目的地</span><h1>下一站，去哪里？</h1><p>从城市到小城与县乡，沿着地图慢慢发现。</p><div class="nationalStats"><span><b>361</b> 城市 / 州盟等</span><span><b>2,851</b> 区县目的地</span><span><b>${data.counts.detailedGuides}</b> 城详细攻略</span></div></div>`;
  }
+ function coverCard(d){
+  const photo=covers[d.guideId];
+  return `<button class="nationalCover" onclick="NationalTravel.pick('${d.id}')" aria-label="查看${E(d.name)}">
+    ${photo?`<img src="${E(photo.src)}" width="${photo.width}" height="${photo.height}" alt="${E(photo.name)}" decoding="async" style="background-image:url('${E(photo.preview)}')" onerror="this.hidden=true">`:''}
+    <strong>${E(d.shortName)}</strong><span>${E(d.province)} · ${E(d.region)}</span>
+  </button>`;
+ }
+ function credits(){
+  if(!Object.keys(covers).length)return '';
+  return `<details class="nationalCredits"><summary>封面照片与来源</summary>${Object.values(covers).map(p=>
+    `<a href="${E(p.url)}">${E(p.name)}</a>${p.credit}`).join('')}</details>`;
+ }
  function directory(){
-  root.innerHTML=`${header()}<section class="nationalFresh"><div class="nationalSectionHeading"><h2>新完善的详细攻略</h2><span class="nationalHint">8 个目的地 · 每城 40 地点 / 30 风味</span></div><div class="nationalFreshGrid">${data.destinations.filter(d=>d.guideAddedAt).map(tile).join('')}</div></section><div class="nationalScopeNote">已收录 3,212 个目的地名称与查询入口。${data.counts.detailedGuides} 城有详细攻略，其余为基础目录，景点和美食正在整理。目录收录不代表当前开放或可直接进入。</div><div class="nationalFilters"><label class="nationalSearch"><span>搜索目的地</span><input id="national-query" aria-label="搜索全国目的地" type="search" placeholder="城市、区县、拼音，如哈尔滨 / 敦煌" value="${E(state.query)}" oninput="NationalTravel.query(this.value)"></label><div class="nationalRegions" aria-label="选择区域">${['',...regions].map(r=>`<button class="${state.region===r?'active':''}" aria-pressed="${state.region===r}" onclick="NationalTravel.region('${r}')">${r||'全国'}</button>`).join('')}</div><div class="nationalSelects"><label>省 / 自治区 / 港澳台<select id="national-province" aria-label="筛选省级地区" onchange="NationalTravel.province(this.value)"><option value="">全部地区</option>${data.provinces.filter(p=>!state.region||p.region===state.region).map(p=>`<option value="${p.code}" ${state.province===p.code?'selected':''}>${E(p.name)}</option>`).join('')}</select></label><label>目录范围<select id="national-scope" aria-label="选择目的地层级" onchange="NationalTravel.scope(this.value)">${[['cities','城市 / 州盟等 · 361'],['county','区县目的地 · 2851'],['all','全部目的地 · 3212'],['guides','已有详细攻略 · '+data.counts.detailedGuides]].map(([value,label])=>`<option value="${value}" ${state.scope===value?'selected':''}>${label}</option>`).join('')}</select></label></div>${state.parent?`<button class="secondary mini" onclick="NationalTravel.clearParent()">正在查看${E(data.destinations.find(d=>d.code===state.parent)?.name||'本地')}所辖区县 · 清除 ×</button>`:''}<p class="nationalHint">输入关键词时会同时搜索城市和区县；同名地区会标明省份与上级地区。</p></div><div class="nationalResultsHeading"><p id="national-result-count" role="status" aria-live="polite"></p><button class="nationalTextButton" onclick="NationalTravel.sources()">数据来源与收录范围 ↗</button></div><div class="nationalGrid" id="national-results"></div><div class="nationalPagination" id="national-pagination"></div><div class="nationalFootnote">先从官方信息开始：<button class="nationalTextButton" onclick="NationalTravel.scenic()">浏览官方景区名录线索 ↗</button><br>景区名录截止 2025-03-11；当前票价、预约与开放状态须另行核实。</div>`;
+  const featured=`<section class="nationalFresh" id="national-fresh">
+    <div class="nationalSectionHeading"><h2>新上架的城市攻略</h2>
+    ${standalone?'<a href="/cities/">全部攻略 →</a>':'<span class="nationalHint">每城 40 个地点与 30 种风味</span>'}</div>
+    <div class="nationalFreshGrid">${fresh.map(standalone?coverCard:tile).join('')}</div></section>`;
+  const note=`<div class="nationalScopeNote">已收录 3,212 个目的地，${data.counts.detailedGuides} 城有详细攻略，其余为基础目录。请在出发前核实开放安排。</div>`;
+  const scopes=[['cities','城市与州盟'],['county','区县'],['all','全部目的地'],['guides','有详细攻略']];
+  const counts=[data.counts.cityLevel,data.counts.countyLevel,data.counts.destinations,data.counts.detailedGuides];
+  root.innerHTML=`${header()}${standalone?'':featured+note}
+    <div class="nationalFilters" role="search" aria-label="筛选目的地">
+      <label class="nationalSearch">
+        ${standalone?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>':'<span>搜索目的地</span>'}
+        <input id="national-query" aria-label="搜索全国目的地" type="search" placeholder="搜索城市、区县或拼音" value="${E(state.query)}" oninput="NationalTravel.query(this.value)">
+      </label>
+      <div class="nationalSelects">
+        <label>${standalone?'':'省 / 自治区 / 港澳台'}
+          <select id="national-province" aria-label="筛选省级地区" onchange="NationalTravel.province(this.value)"><option value="">全部地区</option>
+            ${data.provinces.filter(p=>!state.region||p.region===state.region).map(p=>`<option value="${p.code}" ${state.province===p.code?'selected':''}>${E(p.name)}</option>`).join('')}
+          </select>
+        </label>
+        <label>${standalone?'':'目录范围'}
+          <select id="national-scope" aria-label="选择目的地层级" onchange="NationalTravel.scope(this.value)">
+            ${scopes.map(([value,label],i)=>`<option value="${value}" ${state.scope===value?'selected':''}>${label} · ${counts[i].toLocaleString('zh-CN')}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="nationalRegions" role="group" aria-label="选择区域">
+        ${['',...regions].map(r=>`<button class="${state.region===r?'active':''}" aria-pressed="${state.region===r}" onclick="NationalTravel.region('${r}')">${r||'全国'}</button>`).join('')}
+        ${standalone?'<button class="nationalReset" onclick="NationalTravel.reset()">重置</button>':''}
+      </div>
+      ${state.parent?`<button class="secondary mini" onclick="NationalTravel.clearParent()">查看${E(data.destinations.find(d=>d.code===state.parent)?.name||'本地')}所辖区县 · 清除 ×</button>`:''}
+      ${standalone?'':'<p class="nationalHint">输入关键词时会同时搜索城市和区县。</p>'}
+    </div>
+    ${standalone?featured:''}
+    <div class="nationalResultsHeading">
+      <p id="national-result-count" role="status" aria-live="polite"></p>
+      <button class="nationalTextButton" onclick="NationalTravel.sources()">收录与来源 ↗</button>
+    </div>
+    <div class="nationalGrid" id="national-results"></div>
+    <div class="nationalPagination" id="national-pagination"></div>
+    ${standalone?note:''}
+    <div class="nationalFootnote">
+      <button class="nationalTextButton" onclick="NationalTravel.scenic()">浏览官方景区名录 ↗</button>
+      <br>名录截至 2025-03-11，当前票价、预约与开放状态须另行核实。
+      ${credits()}
+    </div>`;
   results();
  }
  function results(){
   if(!document.getElementById('national-results'))return;
   const rows=model.filter(state),pages=Math.max(1,Math.ceil(rows.length/pageSize));state.page=Math.min(state.page,pages);
+  if(standalone){
+   document.getElementById('national-fresh').hidden=Boolean(state.query.trim()||state.province||state.region||state.scope!=='cities'||state.page>1);
+   document.getElementById('national-pagination').hidden=pages===1;
+  }
   document.getElementById('national-result-count').textContent=`找到 ${rows.length.toLocaleString('zh-CN')} 个目的地 · 第 ${state.page} / ${pages} 页`;
   document.getElementById('national-results').innerHTML=rows.slice((state.page-1)*pageSize,state.page*pageSize).map(tile).join('')||'<div class="nationalEmpty"><h2>暂未找到匹配的目的地</h2><p>试试完整名称、拼音，或清除省份和区域筛选。</p><button class="secondary" onclick="NationalTravel.reset()">清除全部筛选</button></div>';
   document.getElementById('national-pagination').innerHTML=`<button class="secondary" ${state.page<=1?'disabled':''} onclick="NationalTravel.page(-1)">上一页</button><span>${state.page} / ${pages}</span><button class="secondary" ${state.page>=pages?'disabled':''} onclick="NationalTravel.page(1)">下一页</button>`;
@@ -46,7 +114,7 @@
  function profile(){
   const d=model.byId.get(state.selected);if(!d)return back();
   const parent=model.parent(d),children=model.children(d),leads=d.scenicIds.map(i=>data.scenic[i]);
-  root.innerHTML=`<button class="nationalTextButton nationalBack" onclick="NationalTravel.back()">← 返回目的地目录</button><div class="nationalProfileHero"><span class="nationalEyebrow">${E(d.province)}${d.prefecture&&d.prefecture!==d.name?' · '+E(d.prefecture):''} · ${E(d.kind)}</span><h1>${E(d.name)}</h1><span class="nationalBadge ${isGuide(d)?'complete':''}">${isGuide(d)?'已有详细攻略':'基础目录 · 攻略待完善'}</span><p>${isGuide(d)?`已收录 ${d.guidePlaces} 个地点与 ${d.guideFoods} 种地方风味。`:'已收录目的地名称、所属地区与官方文旅入口。景点详介、美食与资料照片尚未补齐。'}</p>${isGuide(d)?`<a class="primary" href="index.html?destination=${E(d.guideId)}">进入${E(d.shortName)}详细攻略 →</a>`:''}</div><div class="nationalActions">${link(d.travelUrl,d.travelLabel,'primary')}${link(model.map(d,'景点'),'地图发现景点')}${link(model.map(d,'本地餐馆'),'查找本地餐馆')}${link(model.map(d,'酒店'),'查找住宿')}</div><p class="nationalScopeNote">地图与官方链接在新窗口打开。基础目录没有已核实的当前票价、预约、开放安排或逐店美食资料；请在实际出发日期核对。</p>${parent?`<section class="nationalSection"><h2>所属地区</h2>${tile(parent)}</section>`:''}${children.length?`<section class="nationalSection"><div class="nationalSectionHeading"><h2>下辖区县 · ${children.length}</h2><button class="nationalTextButton" onclick="NationalTravel.children('${d.id}')">查看全部 ↗</button></div><div class="nationalGrid">${children.slice(0,12).map(tile).join('')}</div></section>`:''}<section class="nationalSection"><div class="nationalSectionHeading"><h2>${leads.length?'本地官方景区名录线索 · '+leads.length:'继续了解当地'}</h2><button class="nationalTextButton" onclick="NationalTravel.scenic('${d.provinceCode}')">查看${E(d.province)}名录 ↗</button></div>${leads.length?leads.map(item=>scenicCard(item,d)).join(''):`<div class="nationalEmpty"><p>尚未整理可明确归属本目的地的景区名录线索。可先查看官方文旅信息、地图及所在地区的名录。</p>${link(d.travelUrl,'官方文旅入口')}</div>`}<p class="nationalHint">名录来源：文化和旅游部；数据截止 2025-03-11，核对日期 2026-10-29。名录用于发现地点，不代表当前等级、票务或营业实况。跨地区及归属不明条目仅在省级名录展示。</p></section><div class="nationalFootnote"><a href="destinations.html#${E(d.id)}">本目的地独立链接 ↗</a> · <button class="nationalTextButton" onclick="NationalTravel.sources()">收录范围与来源</button></div>`;
+  root.innerHTML=`<button class="nationalTextButton nationalBack" onclick="NationalTravel.back()">← 返回目的地目录</button><div class="nationalProfileHero"><span class="nationalEyebrow">${E(d.province)}${d.prefecture&&d.prefecture!==d.name?' · '+E(d.prefecture):''} · ${E(d.kind)}</span><h1>${E(d.name)}</h1><span class="nationalBadge ${isGuide(d)?'complete':''}">${isGuide(d)?'已有详细攻略':'基础目录 · 攻略待完善'}</span><p>${isGuide(d)?`已收录 ${d.guidePlaces} 个地点与 ${d.guideFoods} 种地方风味。`:'已收录目的地名称、所属地区与官方文旅入口。景点详介、美食与资料照片尚未补齐。'}</p>${isGuide(d)?`<div class="nationalActions"><a class="primary" href="/?destination=${E(d.guideId)}">打开${E(d.shortName)}地图 →</a><a class="secondary" href="/cities/${E(d.guideId)}/">阅读城市攻略</a></div>`:''}</div><div class="nationalActions">${link(d.travelUrl,d.travelLabel,'primary')}${link(model.map(d,'景点'),'地图发现景点')}${link(model.map(d,'本地餐馆'),'查找本地餐馆')}${link(model.map(d,'酒店'),'查找住宿')}</div><p class="nationalScopeNote">地图与官方链接在新窗口打开。基础目录没有已核实的当前票价、预约、开放安排或逐店美食资料；请在实际出发日期核对。</p>${parent?`<section class="nationalSection"><h2>所属地区</h2>${tile(parent)}</section>`:''}${children.length?`<section class="nationalSection"><div class="nationalSectionHeading"><h2>下辖区县 · ${children.length}</h2><button class="nationalTextButton" onclick="NationalTravel.children('${d.id}')">查看全部 ↗</button></div><div class="nationalGrid">${children.slice(0,12).map(tile).join('')}</div></section>`:''}<section class="nationalSection"><div class="nationalSectionHeading"><h2>${leads.length?'本地官方景区名录线索 · '+leads.length:'继续了解当地'}</h2><button class="nationalTextButton" onclick="NationalTravel.scenic('${d.provinceCode}')">查看${E(d.province)}名录 ↗</button></div>${leads.length?leads.map(item=>scenicCard(item,d)).join(''):`<div class="nationalEmpty"><p>尚未整理可明确归属本目的地的景区名录线索。可先查看官方文旅信息、地图及所在地区的名录。</p>${link(d.travelUrl,'官方文旅入口')}</div>`}<p class="nationalHint">名录来源：文化和旅游部；数据截止 2025-03-11，核对日期 2026-10-29。名录用于发现地点，不代表当前等级、票务或营业实况。跨地区及归属不明条目仅在省级名录展示。</p></section><div class="nationalFootnote"><a href="destinations.html#${E(d.id)}">本目的地独立链接 ↗</a> · <button class="nationalTextButton" onclick="NationalTravel.sources()">收录范围与来源</button></div>`;
  }
  let scenicProvince='',scenicPageIndex=1;
  function scenicPage(){
@@ -60,8 +128,8 @@
  const api={
   open,back,pick,sources:()=>{state.view='sources';ensureRoot();sources();scrollTop()},
   query:q=>{state.query=q;state.scope='all';state.page=1;const s=document.getElementById('national-scope');if(s)s.value='all';results()},
-  region:r=>{state.region=r;state.province='';state.parent='';state.page=1;directory()},
-  province:p=>{state.province=p;state.parent='';state.page=1;directory()},
+  region:r=>{state.region=r;state.province='';state.parent='';state.page=1;directory();root.querySelector('.nationalRegions .active')?.focus({preventScroll:true})},
+  province:p=>{state.province=p;state.parent='';state.page=1;directory();root.querySelector('#national-province')?.focus({preventScroll:true})},
   scope:s=>{state.scope=s;state.page=1;results()},
   page:step=>{state.page=Math.max(1,state.page+step);results();root.querySelector('.nationalResultsHeading')?.scrollIntoView({block:'start',behavior:'smooth'})},
   reset:()=>{Object.assign(state,{query:'',region:'',province:'',scope:'cities',parent:'',page:1});directory()},

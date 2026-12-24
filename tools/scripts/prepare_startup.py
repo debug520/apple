@@ -24,6 +24,8 @@ def asset(name, text):
 engine_names = ['vendor-map/ol.js', 'vendor-map/olms.js']
 engine = asset('map-engine.js', '\n;\n'.join(content(name) for name in engine_names))
 sections = ["'use strict';\nwindow.__CJ_BOOTING__=true;\nwindow.CHENGJI_MAP_ENGINE=" + json.dumps(engine) + ';', Path('src/map/map-loader.js').read_text(),content('image-assets.js'),Path('src/vendor/web-vitals.iife.js').read_text(),Path('src/runtime/vitals-monitor.js').read_text(),Path('src/photos/progressive-photos.js').read_text(),Path('src/runtime/sw-client.js').read_text()]
+covers = json.loads(Path('src/data/city-covers.json').read_text())
+sections.append('window.CHENGJI_COVERS=' + json.dumps(covers) + ';')
 for path in scripts:
     if path in engine_names:
         continue
@@ -50,7 +52,7 @@ head='<style id="cj-critical">'+critical+'</style><link rel="preload" as="style"
 html=html.replace('<html lang="zh-CN">','<html lang="zh-CN" class="cjBoot">')
 html=re.sub(r'<title>.*?</title>','<title>城迹｜中国城市漫游与美食地图</title>',html)
 head += '<link rel="manifest" href="/manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="城迹"><meta property="og:title" content="城迹｜中国城市漫游与美食地图"><meta property="og:url" content="https://chengji-travel.onrender.com/"><meta property="og:description" content="浏览城市去处与在地风味攻略，在地图中安排自己的漫游路线。">'
-html = html.replace('</head>',head+'</head>')
+html = html.replace('</head>',head+'<link rel="icon" href="/chengji.svg" type="image/svg+xml"></head>')
 html = html.replace('<main class="page" id="app"></main>', '<main class="page" id="app">'+(out/'seo-home.html').read_text()+'</main>')
 (out / 'index.html').write_text(html)
 (out / 'travel.html').write_text(html)
